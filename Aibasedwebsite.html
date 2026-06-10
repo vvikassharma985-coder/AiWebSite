@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus AI — Intelligence Redefined</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --bg:#05080a;--bg2:#0a0f14;--bg3:#101820;--card:rgba(10,15,20,0.92);
+  --fg:#e4e8ec;--fg2:#c0c8d0;--muted:#5a6470;
+  --accent:#00e88f;--accent2:#00c8ff;--accent-dim:#00a06a;
+  --glow:rgba(0,232,143,0.15);--glow2:rgba(0,200,255,0.1);
+  --border:rgba(0,232,143,0.1);--border2:rgba(0,200,255,0.08);
+  --danger:#ff4d6a;--warn:#ffb020;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--fg);overflow-x:hidden}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--accent-dim);border-radius:2px}
+
+/* === CANVASES === */
+#neuralBg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35}
+#cursorGlow{position:fixed;width:400px;height:400px;border-radius:50%;pointer-events:none;z-index:1;
+  background:radial-gradient(circle,var(--glow) 0%,transparent 70%);transform:translate(-50%,-50%);
+  transition:opacity .3s;opacity:0}
+body:hover #cursorGlow{opacity:1}
+
+/* === HEADER === */
+header{position:fixed;top:0;left:0;right:0;z-index:100;height:64px;
+  display:flex;align-items:center;justify-content:space-between;padding:0 36px;
+  background:rgba(5,8,10,0.6);backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.5px}
+.logo-mark{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;font-size:14px;font-weight:900}
+.logo em{font-style:normal;color:var(--accent)}
+.nav-links{display:flex;gap:8px}
+.nav-links a{padding:7px 16px;border-radius:20px;font-size:13px;font-weight:500;color:var(--muted);
+  text-decoration:none;transition:all .25s}
+.nav-links a:hover{color:var(--fg);background:rgba(255,255,255,.05)}
+.hdr-btn{padding:8px 20px;border:none;border-radius:20px;font-family:inherit;font-size:13px;
+  font-weight:600;cursor:pointer;transition:all .3s}
+.hdr-btn-primary{background:var(--accent);color:#000}
+.hdr-btn-primary:hover{box-shadow:0 4px 20px var(--glow);transform:translateY(-1px)}
+
+/* === HERO === */
+.hero{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;
+  padding:100px 40px 60px;overflow:hidden}
+.hero-inner{max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.hero-text{position:relative;z-index:3}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 8px;
+  border:1px solid var(--border);border-radius:20px;font-size:11px;font-weight:600;
+  color:var(--accent);margin-bottom:24px;letter-spacing:.5px;
+  background:rgba(0,232,143,.04)}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);
+  animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 var(--glow)}50%{opacity:.7;box-shadow:0 0 0 6px transparent}}
+.hero-h1{font-family:'Playfair Display',serif;font-size:clamp(40px,5.5vw,72px);font-weight:900;
+  line-height:1.05;margin-bottom:20px}
+.hero-h1 .grad{background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{font-size:17px;color:var(--fg2);line-height:1.75;margin-bottom:36px;max-width:480px}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:48px}
+.btn{padding:13px 28px;border:none;border-radius:12px;font-family:inherit;font-size:14px;
+  font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:9px;transition:all .3s}
+.btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent-dim));color:#000}
+.btn-accent:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--glow)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--fg2)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,232,143,.04)}
+
+/* Terminal preview */
+.terminal{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.term-bar{display:flex;align-items:center;gap:7px;padding:12px 16px;
+  border-bottom:1px solid var(--border);background:rgba(0,0,0,.3)}
+.term-dot{width:10px;height:10px;border-radius:50%}
+.term-dot:nth-child(1){background:#ff5f57}.term-dot:nth-child(2){background:#febc2e}.term-dot:nth-child(3){background:#28c840}
+.term-title{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-left:8px}
+.term-body{padding:20px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:2;min-height:220px}
+.term-line{opacity:0;animation:termIn .4s forwards}
+@keyframes termIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.term-prompt{color:var(--accent)}
+.term-cmd{color:var(--fg)}
+.term-out{color:var(--muted)}
+.term-hl{color:var(--accent2)}
+.term-warn{color:var(--warn)}
+.cursor-blink{display:inline-block;width:7px;height:15px;background:var(--accent);vertical-align:text-bottom;
+  animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.typing-dots::after{content:'...';animation:dots 1.5s steps(4,end) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+
+/* === STATS BAR === */
+.stats-bar{position:relative;z-index:2;padding:0 40px}
+.stats-inner{max-width:1100px;margin:-30px auto 0;background:var(--card);border:1px solid var(--border);
+  border-radius:16px;display:grid;grid-template-columns:repeat(4,1fr);backdrop-filter:blur(16px);
+  overflow:hidden}
+.stat-item{padding:28px 24px;text-align:center;border-right:1px solid var(--border);transition:background .3s}
+.stat-item:last-child{border-right:none}
+.stat-item:hover{background:rgba(0,232,143,.03)}
+.stat-num{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;color:var(--accent);
+  margin-bottom:4px;letter-spacing:-1px}
+.stat-label{font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+
+/* === SECTIONS === */
+section{position:relative;z-index:2;padding:100px 40px}
+.sec-header{text-align:center;margin-bottom:60px}
+.sec-header h2{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,48px);font-weight:900;margin-bottom:12px}
+.sec-header h2 em{font-style:normal;color:var(--accent)}
+.sec-header p{color:var(--muted);font-size:15px;max-width:540px;margin:0 auto;line-height:1.7}
+
+/* === FEATURES === */
+.features-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feat-card{padding:32px 28px;background:var(--card);border:1px solid var(--border);border-radius:16px;
+  backdrop-filter:blur(8px);transition:all .35s;position:relative;overflow:hidden}
+.feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .35s}
+.feat-card:hover{border-color:rgba(0,232,143,.25);transform:translateY(-4px);
+  box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.feat-card:hover::before{opacity:1}
+.feat-icon{width:48px;height:48px;border-radius:12px;background:rgba(0,232,143,.08);
+  border:1px solid rgba(0,232,143,.12);display:flex;align-items:center;justify-content:center;
+  font-size:20px;color:var(--accent);margin-bottom:20px;transition:all .35s}
+.feat-card:hover .feat-icon{background:rgba(0,232,143,.15);transform:scale(1.05)}
+.feat-card h3{font-size:17px;font-weight:700;margin-bottom:10px}
+.feat-card p{font-size:13.5px;color:var(--muted);line-height:1.7}
+
+/* === AI CHAT === */
+.chat-section{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.chat-wrap{max-width:800px;margin:0 auto}
+.chat-box{background:var(--bg);border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.chat-header{display:flex;align-items:center;gap:12px;padding:16px 20px;
+  border-bottom:1px solid var(--border);background:rgba(0,0,0,.3)}
+.chat-av{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;color:#000;font-size:15px;font-weight:900}
+.chat-meta h4{font-size:14px;font-weight:600}.chat-meta span{font-size:11px;color:var(--accent)}
+.chat-messages{padding:24px;min-height:340px;max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+.msg{display:flex;gap:10px;max-width:85%;animation:msgIn .4s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-av{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:11px;flex-shrink:0}
+.msg.ai .msg-av{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000}
+.msg.user .msg-av{background:var(--bg3);color:var(--fg2)}
+.msg-bubble{padding:12px 16px;border-radius:12px;font-size:13.5px;line-height:1.7}
+.msg.ai .msg-bubble{background:var(--bg3);border:1px solid var(--border);border-top-left-radius:4px}
+.msg.user .msg-bubble{background:rgba(0,232,143,.1);border:1px solid rgba(0,232,143,.15);border-top-right-radius:4px}
+.msg-bubble code{font-family:'JetBrains Mono',monospace;background:rgba(0,232,143,.1);padding:1px 5px;
+  border-radius:4px;font-size:12px;color:var(--accent)}
+.chat-input-area{display:flex;gap:10px;padding:16px 20px;border-top:1px solid var(--border);background:rgba(0,0,0,.2)}
+.chat-input{flex:1;padding:11px 16px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  color:var(--fg);font-family:inherit;font-size:13.5px;outline:none;transition:border-color .25s}
+.chat-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.chat-input::placeholder{color:var(--muted)}
+.chat-send{width:42px;height:42px;border:none;border-radius:10px;background:var(--accent);color:#000;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .25s;flex-shrink:0}
+.chat-send:hover{transform:scale(1.05);box-shadow:0 4px 16px var(--glow)}
+.chat-send:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.chat-suggestions{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 16px}
+.chat-sug{padding:6px 14px;border:1px solid var(--border);border-radius:20px;font-size:12px;color:var(--muted);
+  cursor:pointer;transition:all .25s;background:transparent;font-family:inherit}
+.chat-sug:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,232,143,.04)}
+
+/* === NEURAL VIZ === */
+.neural-section{max-width:1000px;margin:0 auto}
+.neural-canvas-wrap{position:relative;border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  background:var(--bg2);aspect-ratio:2/1}
+.neural-canvas-wrap canvas{width:100%;height:100%;display:block}
+.neural-controls{display:flex;gap:12px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.neural-ctrl{padding:8px 20px;border:1px solid var(--border);border-radius:8px;background:transparent;
+  color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;
+  transition:all .25s;display:flex;align-items:center;gap:7px}
+.neural-ctrl:hover{border-color:var(--accent);color:var(--accent)}
+.neural-ctrl.active{border-color:var(--accent);color:var(--accent);background:rgba(0,232,143,.06)}
+.neural-info{display:flex;justify-content:center;gap:40px;margin-top:24px}
+.ni-item{text-align:center}
+.ni-val{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--accent)}
+.ni-label{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+
+/* === ARCHITECTURE === */
+.arch-flow{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:center;
+  gap:0;flex-wrap:wrap}
+.arch-node{padding:24px 28px;background:var(--card);border:1px solid var(--border);border-radius:14px;
+  text-align:center;min-width:160px;transition:all .35s;backdrop-filter:blur(8px)}
+.arch-node:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.arch-node i{font-size:24px;color:var(--accent);margin-bottom:10px;display:block}
+.arch-node h4{font-size:14px;font-weight:700;margin-bottom:4px}
+.arch-node p{font-size:11px;color:var(--muted)}
+.arch-arrow{color:var(--muted);font-size:20px;padding:0 8px;flex-shrink:0}
+
+/* === FOOTER === */
+footer{position:relative;z-index:2;padding:40px;text-align:center;border-top:1px solid var(--border);
+  font-size:12px;color:var(--muted)}
+footer span{color:var(--accent)}
+
+/* === RESPONSIVE === */
+@media(max-width:960px){
+  .hero-inner{grid-template-columns:1fr;text-align:center}
+  .hero-desc{margin-left:auto;margin-right:auto}
+  .hero-actions{justify-content:center}
+  .features-grid{grid-template-columns:1fr 1fr}
+  .stats-inner{grid-template-columns:repeat(2,1fr)}
+  .stat-item:nth-child(2){border-right:none}
+  .arch-flow{gap:12px}
+  .arch-arrow{display:none}
+}
+@media(max-width:640px){
+  .features-grid{grid-template-columns:1fr}
+  .stats-inner{grid-template-columns:1fr 1fr}
+  section{padding:60px 18px}
+  .hero{padding:80px 18px 40px}
+  .nav-links{display:none}
+  header{padding:0 18px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<canvas id="neuralBg"></canvas>
+<div id="cursorGlow"></div>
+
+<header>
+  <div class="logo"><div class="logo-mark"><i class="fa-solid fa-bolt"></i></div> Nexus<em>AI</em></div>
+  <nav class="nav-links">
+    <a href="#features">Capabilities</a>
+    <a href="#chat">Try It</a>
+    <a href="#neural">Neural Map</a>
+    <a href="#arch">Architecture</a>
+  </nav>
+  <button class="hdr-btn hdr-btn-primary" onclick="document.getElementById('chat').scrollIntoView({behavior:'smooth'})">
+    Launch Demo <i class="fa-solid fa-arrow-right" style="font-size:11px"></i>
+  </button>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="hero-badge"><span class="dot"></span> Now in Production v4.0</div>
+        <h1 class="hero-h1">Intelligence That<br><span class="grad">Understands You</span></h1>
+        <p class="hero-desc">NexusAI processes language, vision, and code with a unified architecture that adapts to your intent — not just your words.</p>
+        <div class="hero-actions">
+          <button class="btn btn-accent" onclick="document.getElementById('chat').scrollIntoView({behavior:'smooth'})">
+            <i class="fa-solid fa-comments"></i> Talk to NexusAI
+          </button>
+          <button class="btn btn-ghost" onclick="document.getElementById('neural').scrollIntoView({behavior:'smooth'})">
+            <i class="fa-solid fa-diagram-project"></i> See Architecture
+          </button>
+        </div>
+      </div>
+      <div class="terminal" id="terminal">
+        <div class="term-bar">
+          <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
+          <span class="term-title">nexus-cli — session</span>
+        </div>
+        <div class="term-body" id="termBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stats-inner">
+      <div class="stat-item"><div class="stat-num" data-target="175" data-suffix="B">0B</div><div class="stat-label">Parameters</div></div>
+      <div class="stat-item"><div class="stat-num" data-target="99.7" data-suffix="%">0%</div><div class="stat-label">Accuracy</div></div>
+      <div class="stat-item"><div class="stat-num" data-target="12" data-suffix="ms">0ms</div><div class="stat-label">Latency</div></div>
+      <div class="stat-item"><div class="stat-num" data-target="47" data-suffix="Lang">0Lang</div><div class="stat-label">Supported</div></div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="sec-header">
+      <h2>Built for <em>Real Work</em></h2>
+      <p>Not a toy. Not a demo. A production-grade AI system engineered for the tasks that actually matter.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon"><i class="fa-solid fa-brain"></i></div>
+        <h3>Contextual Reasoning</h3>
+        <p>Understands multi-step logic chains with up to 128K token context, maintaining coherence across complex conversations.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><i class="fa-solid fa-code"></i></div>
+        <h3>Code Generation</h3>
+        <p>Writes, debugs, and refactors across 40+ languages. Understands architecture patterns and generates production-ready implementations.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><i class="fa-solid fa-eye"></i></div>
+        <h3>Multimodal Vision</h3>
+        <p>Analyzes images, diagrams, charts, and documents with spatial understanding. Describe a screenshot and get actionable analysis.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><i class="fa-solid fa-language"></i></div>
+        <h3>47 Languages</h3>
+        <p>Native fluency in 47 languages with cross-lingual transfer. Translate nuance, not just words.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <h3>Safety Aligned</h3>
+        <p>Constitutional AI guardrails with configurable policies. Rejects harmful requests while preserving helpfulness.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><i class="fa-solid fa-bolt"></i></div>
+        <h3>Real-Time Speed</h3>
+        <p>12ms first-token latency on optimized hardware. Stream responses at 200+ tokens per second for instant feedback.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAT -->
+  <section class="chat-section" id="chat">
+    <div class="chat-wrap">
+      <div class="sec-header">
+        <h2>Try <em>NexusAI</em> Live</h2>
+        <p>Ask anything. See the difference contextual understanding makes.</p>
+      </div>
+      <div class="chat-box">
+        <div class="chat-header">
+          <div class="chat-av"><i class="fa-solid fa-bolt"></i></div>
+          <div class="chat-meta"><h4>NexusAI v4.0</h4><span>Online — Ready</span></div>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-suggestions" id="chatSuggestions">
+          <button class="chat-sug" onclick="sendSuggestion(this)">Explain quantum computing simply</button>
+          <button class="chat-sug" onclick="sendSuggestion(this)">Write a Python sort function</button>
+          <button class="chat-sug" onclick="sendSuggestion(this)">What makes you different?</button>
+          <button class="chat-sug" onclick="sendSuggestion(this)">Analyze this startup idea</button>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" class="chat-input" id="chatInput" placeholder="Ask NexusAI anything..." autocomplete="off">
+          <button class="chat-send" id="chatSendBtn" onclick="sendMessage()" aria-label="Send message">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEURAL NETWORK VIZ -->
+  <section id="neural">
+    <div class="sec-header">
+      <h2>Live <em>Neural Map</em></h2>
+      <p>Watch activations propagate through the network in real time. Click to trigger a forward pass.</p>
+    </div>
+    <div class="neural-section">
+      <div class="neural-canvas-wrap">
+        <canvas id="neuralCanvas"></canvas>
+      </div>
+      <div class="neural-controls">
+        <button class="neural-ctrl active" onclick="setNeuralMode('forward',this)"><i class="fa-solid fa-arrow-right"></i> Forward Pass</button>
+        <button class="neural-ctrl" onclick="setNeuralMode('train',this)"><i class="fa-solid fa-rotate"></i> Training Loop</button>
+        <button class="neural-ctrl" onclick="setNeuralMode('attention',this)"><i class="fa-solid fa-eye"></i> Attention Map</button>
+        <button class="neural-ctrl" onclick="triggerPulse()"><i class="fa-solid fa-bolt"></i> Trigger Pulse</button>
+      </div>
+      <div class="neural-info">
+        <div class="ni-item"><div class="ni-val" id="niLayers">8</div><div class="ni-label">Layers</div></div>
+        <div class="ni-item"><div class="ni-val" id="niNodes">96</div><div class="ni-label">Active Nodes</div></div>
+        <div class="ni-item"><div class="ni-val" id="niConns">384</div><div class="ni-label">Connections</div></div>
+        <div class="ni-item"><div class="ni-val" id="niSpeed">1.0x</div><div class="ni-label">Speed</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="arch">
+    <div class="sec-header">
+      <h2>System <em>Architecture</em></h2>
+      <p>From raw input to intelligent output — every stage optimized for accuracy and speed.</p>
+    </div>
+    <div class="arch-flow">
+      <div class="arch-node"><i class="fa-solid fa-keyboard"></i><h4>Input Encoder</h4><p>Tokenization & embedding</p></div>
+      <div class="arch-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      <div class="arch-node"><i class="fa-solid fa-layer-group"></i><h4>Transformer Stack</h4><p>96 attention layers</p></div>
+      <div class="arch-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      <div class="arch-node"><i class="fa-solid fa-crosshairs"></i><h4>Attention Router</h4><p>Dynamic focus allocation</p></div>
+      <div class="arch-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      <div class="arch-node"><i class="fa-solid fa-database"></i><h4>Knowledge Merge</h4><p>Retrieval-augmented gen</p></div>
+      <div class="arch-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      <div class="arch-node"><i class="fa-solid fa-filter"></i><h4>Safety Layer</h4><p>Constitutional guardrails</p></div>
+      <div class="arch-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      <div class="arch-node"><i class="fa-solid fa-message"></i><h4>Output Decoder</h4><p>Autoregressive generation</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>Built with raw intelligence — <span>NexusAI</span> &copy; 2025</footer>
+
+<script>
+/* ===== CURSOR GLOW ===== */
+const glow=document.getElementById('cursorGlow');
+document.addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px'});
+
+/* ===== NEURAL BG ===== */
+const bgCv=document.getElementById('neuralBg'),bgC=bgCv.getContext('2d');
+let bgNodes=[],bgConns=[];
+function resizeBg(){bgCv.width=innerWidth;bgCv.height=innerHeight;initBgNodes()}
+function initBgNodes(){
+  bgNodes=[];bgConns=[];
+  const count=Math.floor(innerWidth*innerHeight/18000);
+  for(let i=0;i<count;i++)bgNodes.push({x:Math.random()*bgCv.width,y:Math.random()*bgCv.height,
+    vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.5+.5,
+    pulse:Math.random()*Math.PI*2});
+  for(let i=0;i<bgNodes.length;i++)for(let j=i+1;j<bgNodes.length;j++){
+    const d=Math.hypot(bgNodes[i].x-bgNodes[j].x,bgNodes[i].y-bgNodes[j].y);
+    if(d<180)bgConns.push({a:i,b:j,d});}
+}
+function animBg(){
+  bgC.clearRect(0,0,bgCv.width,bgCv.height);
+  bgNodes.forEach(n=>{
+    n.x+=n.vx;n.y+=n.vy;n.pulse+=.015;
+    if(n.x<0||n.x>bgCv.width)n.vx*=-1;
+    if(n.y<0||n.y>bgCv.height)n.vy*=-1;
+  });
+  bgConns.forEach(c=>{
+    const a=bgNodes[c.a],b=bgNodes[c.b];
+    const d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<180){const al=(1-d/180)*.15;
+      bgC.strokeStyle=`rgba(0,232,143,${al})`;bgC.lineWidth=.5;
+      bgC.beginPath();bgC.moveTo(a.x,a.y);bgC.lineTo(b.x,b.y);bgC.stroke();}
+  });
+  bgNodes.forEach(n=>{
+    const al=.3+.2*Math.sin(n.pulse);
+    let g=bgC.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r*4);
+    g.addColorStop(0,`rgba(0,232,143,${al})`);g.addColorStop(1,'rgba(0,232,143,0)');
+    bgC.fillStyle=g;bgC.beginPath();bgC.arc(n.x,n.y,n.r*4,0,Math.PI*2);bgC.fill();
+  });
+  requestAnimationFrame(animBg);
+}
+resizeBg();window.addEventListener('resize',resizeBg);animBg();
+
+/* ===== TERMINAL ANIMATION ===== */
+const termLines=[
+  {type:'prompt',text:'nexus init --model v4.0 --context 128k'},
+  {type:'out',text:'Loading model weights... <span class="term-hl">175B parameters</span>'},
+  {type:'out',text:'Activating <span class="term-hl">96 transformer layers</span>'},
+  {type:'out',text:'Safety guardrails: <span class="term-hl">enabled</span>'},
+  {type:'out',text:'Vision encoder: <span class="term-hl">loaded</span>'},
+  {type:'out',text:'Multilingual: <span class="term-hl">47 languages</span> ready'},
+  {type:'prompt',text:'nexus ask "Summarize the impact of transformers"'},
+  {type:'out',text:'<span class="term-hl">Transformers</span> revolutionized AI by replacing recurrence with <span class="term-hl">self-attention</span>,'},
+  {type:'out',text:'enabling parallel processing of sequences. This led to GPT, BERT, and'},
+  {type:'out',text:'virtually every modern LLM. Impact: <span class="term-warn">$4.2T</span> projected AI market by 2030.'},
+  {type:'out',text:''},
+  {type:'prompt',text:'nexus status',after:'typing'},
+];
+let termIdx=0;
+function typeTerm(){
+  if(termIdx>=termLines.length)return;
+  const line=termLines[termIdx];
+  const body=document.getElementById('termBody');
+  if(line.after==='typing'){
+    const el=document.createElement('div');el.className='term-line';
+    el.innerHTML=`<span class="term-prompt">❯ </span><span class="term-cmd typing-dots"></span>`;
+    el.style.animationDelay='0s';body.appendChild(el);
+    body.scrollTop=body.scrollHeight;
+    setTimeout(()=>{el.innerHTML=`<span class="term-prompt">❯ </span><span class="term-cmd">nexus status</span>`;
+      setTimeout(()=>{addTermStatus()},500);},1500);
+    termIdx++;return;
+  }
+  const el=document.createElement('div');el.className='term-line';
+  if(line.type==='prompt')el.innerHTML=`<span class="term-prompt">❯ </span><span class="term-cmd">${line.text}</span>`;
+  else el.innerHTML=`<span class="term-out">${line.text}</span>`;
+  body.appendChild(el);body.scrollTop=body.scrollHeight;
+  termIdx++;
+  const delay=line.type==='prompt'?600:400+Math.random()*300;
+  setTimeout(typeTerm,delay);
+}
+function addTermStatus(){
+  const body=document.getElementById('termBody');
+  const lines=[
+    `<span class="term-hl">Model:</span> NexusAI v4.0 — <span class="term-hl">ONLINE</span>`,
+    `<span class="term-hl">Latency:</span> 12ms first-token | 218 tok/s stream`,
+    `<span class="term-hl">Memory:</span> 342GB VRAM utilized`,
+    `<span class="term-hl">Uptime:</span> 99.997% (last 90 days)`,
+    ``,
+    `<span class="term-prompt">❯ </span><span class="cursor-blink"></span>`
+  ];
+  lines.forEach((l,i)=>{
+    setTimeout(()=>{
+      const el=document.createElement('div');el.className='term-line';
+      el.innerHTML=`<span class="term-out">${l}</span>`;
+      body.appendChild(el);body.scrollTop=body.scrollHeight;
+    },i*350);
+  });
+}
+setTimeout(typeTerm,800);
+
+/* ===== STAT COUNTERS ===== */
+const statObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{if(entry.isIntersecting){
+    entry.target.querySelectorAll('.stat-num').forEach(el=>{
+      const target=parseFloat(el.dataset.target);const suffix=el.dataset.suffix||'';
+      let current=0;const step=target/60;
+      const timer=setInterval(()=>{current+=step;if(current>=target){current=target;clearInterval(timer)}
+        el.textContent=(Number.isInteger(target)?Math.round(current):current.toFixed(1))+suffix;},25);
+    });statObserver.unobserve(entry.target);}});
+},{threshold:.5});
+statObserver.observe(document.querySelector('.stats-inner'));
+
+/* ===== AI CHAT ===== */
+const chatResponses={
+  'explain quantum computing simply':`Quantum computing uses <code>qubits</code> instead of classical bits. While a regular bit is either 0 or 1, a qubit can be both simultaneously — this is called <code>superposition</code>.\n\nImagine flipping a coin. A classical bit is the coin after it lands. A qubit is the coin while it's still spinning — it's both heads AND tails until you look at it.\n\nWhen you combine many qubits through <code>entanglement</code>, they can explore exponentially many solutions at once. This makes quantum computers exceptional for specific problems like cryptography, molecular simulation, and optimization.`,
+  'write a python sort function':`Here's an efficient implementation using <code>merge sort</code>:\n\n<code>def merge_sort(arr):\n    if len(arr) <= 1:\n        return arr\n    mid = len(arr) // 2\n    left = merge_sort(arr[:mid])\n    right = merge_sort(arr[mid:])\n    return merge(left, right)\n\ndef merge(a, b):\n    result, i, j = [], 0, 0\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            result.append(a[i]); i += 1\n        else:\n            result.append(b[j]); j += 1\n    result.extend(a[i:])\n    result.extend(b[j:])\n    return result</code>\n\nTime complexity: <code>O(n log n)</code> in all cases. Space: <code>O(n)</code>.`,
+  'what makes you different':`Three fundamental differences:\n\n1. <code>Unified Architecture</code> — I use a single model for language, vision, and code instead of separate specialist models stitched together. This means better cross-modal reasoning.\n\n2. <code>Dynamic Context</code> — My 128K context window doesn't just store tokens — it actively reweights attention based on what's most relevant right now, like human working memory.\n\n3. <code>Constitutional Grounding</code> — Safety isn't an afterthought filter. It's baked into the reasoning process itself, so I decline harmful requests naturally rather than pattern-matching a blocklist.`,
+  'analyze this startup idea':`I'd need more details to give a thorough analysis, but here's the framework I use to evaluate any startup idea:\n\n<code>1. Problem Severity</code> — Is this a vitamin (nice-to-have) or painkiller (must-have)?\n<code>2. Market Size</code> — TAM/SAM/SOM. Who exactly has this problem?\n<code>3. Differentiation</code> — Why can't incumbents add this as a feature?\n<code>4. Acquisition Cost</code> — How do you reach the first 1000 users?\n<code>5. Unit Economics</code> — LTV > 3x CAC is the rule of thumb.\n<code>6. Timing</code> — Why now? What changed?\n\nTell me your specific idea and I'll run it through each dimension.`
+};
+const defaultResponses=[
+  `That's an interesting question. Let me think through this carefully.\n\nThe key insight here is that most complex problems have multiple valid perspectives. I'd approach this by first identifying the core constraints, then evaluating trade-offs between different approaches.\n\nWant me to dive deeper into any specific aspect?`,
+  `Great question. Here's how I'd break this down:\n\n<code>Step 1:</code> Define the problem space clearly\n<code>Step 2:</code> Identify assumptions that might be wrong\n<code>Step 3:</code> Generate multiple solution paths\n<code>Step 4:</code> Evaluate each against your constraints\n\nShall I elaborate on any of these steps?`,
+  `I see a few layers to this. At the surface level, the answer seems straightforward, but there are deeper implications worth considering.\n\nThe nuance here is that context matters enormously — what works in one domain might fail in another. I'd recommend considering the specific constraints of your situation before committing to an approach.\n\nWhat's the specific context you're working in?`
+];
+
+let chatBusy=false,respIdx=0;
+function addMsg(text,isUser){
+  const c=document.getElementById('chatMessages');
+  const d=document.createElement('div');d.className='msg '+(isUser?'user':'ai');
+  const avIcon=isUser?'<i class="fa-solid fa-user"></i>':'<i class="fa-solid fa-bolt"></i>';
+  d.innerHTML=`<div class="msg-av">${avIcon}</div><div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function typeAIMsg(text,cb){
+  const c=document.getElementById('chatMessages');
+  const d=document.createElement('div');d.className='msg ai';
+  d.innerHTML=`<div class="msg-av"><i class="fa-solid fa-bolt"></i></div><div class="msg-bubble"><span class="typing-dots"></span></div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+  setTimeout(()=>{
+    const bubble=d.querySelector('.msg-bubble');bubble.innerHTML='';
+    let i=0;const chars=text.split('');
+    function typeChar(){
+      if(i>=chars.length){if(cb)cb();return;}
+      if(chars[i]==='\n')bubble.innerHTML+='<br>';
+      else if(chars[i]==='<'&&chars.slice(i).indexOf('>')>-1){
+        let tag='';while(i<chars.length&&chars[i]!=='>')tag+=chars[i++];tag+='>';bubble.innerHTML+=tag;
+      }else bubble.innerHTML+=chars[i];
+      i++;c.scrollTop=c.scrollHeight;
+      setTimeout(typeChar,8+Math.random()*12);
+    }
+    typeChar();
+  },800);
+}
+function sendMessage(){
+  if(chatBusy)return;
+  const input=document.getElementById('chatInput');
+  const text=input.value.trim();if(!text)return;
+  input.value='';chatBusy=true;
+  document.getElementById('chatSendBtn').disabled=true;
+  document.getElementById('chatSuggestions').style.display='none';
+  addMsg(text,true);
+  const key=text.toLowerCase().replace(/[?!.,]/g,'').trim();
+  const resp=chatResponses[key]||defaultResponses[respIdx%defaultResponses.length];
+  respIdx++;
+  typeAIMsg(resp,()=>{chatBusy=false;document.getElementById('chatSendBtn').disabled=false});
+}
+function sendSuggestion(btn){document.getElementById('chatInput').value=btn.textContent;sendMessage();}
+document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage()});
+
+/* ===== NEURAL NETWORK VIZ ===== */
+const nCv=document.getElementById('neuralCanvas'),nC=nCv.getContext('2d');
+let nLayers=[],nConns=[],neuralMode='forward',pulseActive=false,pulseWave=0;
+const layerSizes=[6,10,14,14,10,8];
+let nW,nH;
+
+function resizeNeural(){
+  const rect=nCv.parentElement.getBoundingClientRect();
+  nW=nCv.width=rect.width;nH=nCv.height=rect.height;
+  buildNetwork();
+}
+function buildNetwork(){
+  nLayers=[];nConns=[];
+  const padX=80,padY=40;
+  const gapX=(nW-padX*2)/(layerSizes.length-1);
+  layerSizes.forEach((size,li)=>{
+    const layer=[];const gapY=(nH-padY*2)/(size+1);
+    for(let ni=0;ni<size;ni++){
+      layer.push({x:padX+li*gapX,y:padY+(ni+1)*gapY,
+        activation:0,targetAct:0,pulse:Math.random()*Math.PI*2});
+    }
+    nLayers.push(layer);
+  });
+  for(let li=0;li<nLayers.length-1;li++){
+    nLayers[li].forEach((a,ai)=>{
+      nLayers[li+1].forEach((b,bi)=>{
+        nConns.push({from:a,to:b,weight:Math.random()*.6+.2,activation:0,sig:ai===bi?.6:Math.random()*.3});
+      });
+    });
+  }
+  document.getElementById('niNodes').textContent=nLayers.reduce((s,l)=>s+l.length,0);
+  document.getElementById('niConns').textContent=nConns.length;
+  document.getElementById('niLayers').textContent=nLayers.length;
+}
+
+function triggerPulse(){pulseActive=true;pulseWave=0;}
+
+function setNeuralMode(mode,btn){
+  neuralMode=mode;
+  document.querySelectorAll('.neural-ctrl').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('niSpeed').textContent=mode==='train'?'2.5x':mode==='attention'?'0.5x':'1.0x';
+}
+
+function animNeural(){
+  nC.clearRect(0,0,nW,nH);
+  const speed=neuralMode==='train'?2.5:neuralMode==='attention'?.5:1;
+  const time=performance.now()*.001;
+
+  if(pulseActive){
+    pulseWave+=.02*speed;
+    if(pulseWave>1.2)pulseActive=false;
+    nLayers.forEach((layer,li)=>{
+      const layerProg=(pulseWave-li*.15);
+      layer.forEach(n=>{
+        if(layerProg>0&&layerProg<1)n.targetAct=Math.max(0,1-layerProg)*1.2;
+        else n.targetAct*=.95;
+      });
+    });
+  }else{
+    nLayers.forEach((layer,li)=>{
+      layer.forEach((n,ni)=>{
+        if(neuralMode==='forward'){
+          const wave=Math.sin(time*1.5-li*.6+ni*.3)*.5+.5;
+          n.targetAct=wave;
+        }else if(neuralMode==='train'){
+          const wave=Math.sin(time*3-li*.4+ni*.5)*.5+.5;
+          const noise=Math.sin(time*7+ni*3)*.15;
+          n.targetAct=Math.max(0,Math.min(1,wave+noise));
+        }else{
+          /* attention — focus on certain nodes */
+          const focus=Math.exp(-((ni-layer.length/2)**2)/3);
+          const wave=Math.sin(time*.8+li*.3)*.3+.3;
+          n.targetAct=focus*wave+.1;
+        }
+      });
+    });
+  }
+
+  /* smooth activations */
+  nLayers.forEach(l=>l.forEach(n=>{n.activation+=(n.targetAct-n.activation)*.12;n.pulse+=.03}));
+
+  /* draw connections */
+  nConns.forEach(c=>{
+    const act=c.from.activation*c.to.activation*c.sig;
+    const r=Math.round(act*0),g=Math.round(120+act*135),b=Math.round(80+act*63);
+    nC.strokeStyle=`rgba(${r},${g},${b},${Math.max(.02,act*.35)})`;
+    nC.lineWidth=Math.max(.3,act*1.5);
+    nC.beginPath();nC.moveTo(c.from.x,c.from.y);nC.lineTo(c.to.x,c.to.y);nC.stroke();
+    c.activation=act;
+  });
+
+  /* draw nodes */
+  nLayers.forEach((layer,li)=>{
+    layer.forEach(n=>{
+      const a=n.activation;
+      const radius=Math.max(1,4+a*4);
+      /* glow */
+      if(a>.2){
+        const gr=nC.createRadialGradient(n.x,n.y,0,n.x,n.y,radius*4);
+        gr.addColorStop(0,`rgba(0,232,143,${a*.3})`);gr.addColorStop(1,'rgba(0,232,143,0)');
+        nC.fillStyle=gr;nC.beginPath();nC.arc(n.x,n.y,radius*4,0,Math.PI*2);nC.fill();
+      }
+      /* core */
+      const g=Math.round(120+a*112),b=Math.round(80+a*63);
+      nC.fillStyle=`rgba(0,${g},${b},${.5+a*.5})`;
+      nC.beginPath();nC.arc(n.x,n.y,radius,0,Math.PI*2);nC.fill();
+      /* ring */
+      if(a>.5){
+        nC.strokeStyle=`rgba(0,232,143,${(a-.5)*.6})`;nC.lineWidth=1;
+        nC.beginPath();nC.arc(n.x,n.y,radius+3+Math.sin(n.pulse)*2,0,Math.PI*2);nC.stroke();
+      }
+    });
+  });
+
+  /* layer labels */
+  const labels=['Input','Embed','Attn 1','Attn 2','FFN','Output'];
+  nC.font='11px "JetBrains Mono",monospace';nC.textAlign='center';
+  nLayers.forEach((l,i)=>{
+    nC.fillStyle='rgba(90,100,112,.6)';
+    if(labels[i])nC.fillText(labels[i],l[0].x,nH-12);
+  });
+
+  requestAnimationFrame(animNeural);
+}
+
+resizeNeural();window.addEventListener('resize',resizeNeural);animNeural();
+
+/* ===== SCROLL REVEAL ===== */
+const revealObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){
+    e.target.style.opacity='1';e.target.style.transform='translateY(0)';
+    revealObs.unobserve(e.target);
+  }});
+},{threshold:.15});
+document.querySelectorAll('.feat-card,.arch-node').forEach(el=>{
+  el.style.opacity='0';el.style.transform='translateY(24px)';el.style.transition='all .6s cubic-bezier(.4,0,.2,1)';
+  revealObs.observe(el);
+});
+document.querySelectorAll('.feat-card').forEach((el,i)=>el.style.transitionDelay=i*80+'ms');
+document.querySelectorAll('.arch-node').forEach((el,i)=>el.style.transitionDelay=i*100+'ms');
+
+/* ===== SECTION REVEAL ===== */
+document.querySelectorAll('.sec-header').forEach(el=>{
+  el.style.opacity='0';el.style.transform='translateY(20px)';el.style.transition='all .7s';
+  revealObs.observe(el);
+});
+</script>
+</body>
+</html>
